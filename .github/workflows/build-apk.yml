@@ -1,42 +1,34 @@
-name: Build Android APK from PWA
+name: Build Android APK
 
 on:
-  workflow_dispatch:
   push:
-    branches: [ main ]
+    branches: [ "main" ]
+  workflow_dispatch:
 
 jobs:
-  build-apk:
+  build:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
+      - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Setup Java (JDK 17)
+      - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
           java-version: '17'
+          distribution: 'temurin'
 
-      - name: Install Bubblewrap CLI
-        run: npm install -g @bubblewrap/cli
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
 
-      - name: Initialize & Build Android Project
-        run: |
-          mkdir -p android-app
-          cd android-app
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
 
-          yes | bubblewrap init --manifest="https://thitiphngs883-cmd.github.io/LostAndFound/manifest.json" --directory=.
-          bubblewrap build
+      - name: Build Debug APK
+        run: ./gradlew assembleDebug
 
-      - name: Upload APK Artifact
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: lost-and-found-apk
-          path: android-app/app-release-signed.apk
+          name: lost-and-found-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
